@@ -1,13 +1,11 @@
 manifest:
   remotes:
-    - name: awkannan
-      url-base: https://github.com/awkannan
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
   projects:
-    # The widget needs zmk_rgb_underglow_get_full_state(), which lives on the
-    # awkannan/zmk fork (develop) until it is removed or upstreamed.
     - name: zmk
-      remote: awkannan
-      revision: develop
+      remote: zmkfirmware
+      revision: main
       import: app/west.yml
   self:
     path: config

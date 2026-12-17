@@ -50,7 +50,7 @@ If you need layer indicators, it's recommended to use `CONFIG_SMART_RGBLED_WIDGE
 
 ## Installation
 
-Add this module to your `config/west.yml` by adding a new entry to `remotes` and `projects`, and point your zmk source to the branch with the necessary core changes:
+Add this module to your `config/west.yml` by adding a new entry to `remotes` and `projects`. It works with upstream ZMK (Zephyr 4.1 / `main`); no ZMK fork is needed:
 
 ```yaml west.yml
 manifest:
@@ -60,9 +60,9 @@ manifest:
     - name: awkannan  # <-- new entry
       url-base: https://github.com/awkannan
   projects:
-    - name: zmk # <-- modified entry
-      remote: awkannan
-      revision: develop
+    - name: zmk
+      remote: zmkfirmware
+      revision: main
       import: app/west.yml
     - name: zmk-smart-rgbled-widget  # <-- new entry
       remote: awkannan
