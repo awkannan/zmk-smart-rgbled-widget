@@ -1,4 +1,4 @@
-#define DT_DRV_COMPAT zmk_behavior_rgbled_widget
+#define DT_DRV_COMPAT zmk_behavior_smart_rgbled_widget
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -6,7 +6,7 @@
 
 #include <zmk/behavior.h>
 
-#include <zmk_rgbled_widget/widget.h>
+#include <zmk_smart_rgbled_widget/widget.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

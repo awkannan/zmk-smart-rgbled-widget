@@ -1,19 +1,13 @@
-# This file generates the GitHub Actions matrix
-# For simple board + shield combinations, add them
-# to the top level board and shield arrays, for more
-# control, add individual board + shield combinations to
-# the `include` property, e.g:
-#
-# board: [ "nice_nano_v2" ]
-# shield: [ "corne_left", "corne_right" ]
-# include:
-#   - board: bdn9_rev2
-#   - board: nice_nano_v2
-#     shield: reviung41
-#
+# This file generates the GitHub Actions matrix.
+# The widget needs RGB underglow, so build a stock board+shield that defines an
+# underglow strip and enable the widget (and layer colors) on top of it.
 ---
 include:
-  - board: xiao_ble//zmk
-    shield: hummingbird rgbled_adapter
-  - board: xiao_rp2040//zmk
-    shield: hummingbird rgbled_adapter
+  - board: nice_nano//zmk
+    shield: corne_left
+    cmake-args: -DCONFIG_ZMK_RGB_UNDERGLOW=y -DCONFIG_SMART_RGBLED_WIDGET=y
+    artifact-name: corne_left_smart_rgbled_widget
+  - board: nice_nano//zmk
+    shield: corne_left
+    cmake-args: -DCONFIG_ZMK_RGB_UNDERGLOW=y -DCONFIG_SMART_RGBLED_WIDGET=y -DCONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_COLORS=y
+    artifact-name: corne_left_smart_rgbled_widget_layer_colors

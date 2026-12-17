@@ -1,13 +1,13 @@
 manifest:
   remotes:
-    - name: zmkfirmware
-      url-base: https://github.com/zmkfirmware
-    # Additional modules containing boards/shields/custom code can be listed here as well
-    # See https://docs.zephyrproject.org/3.2.0/develop/west/manifest.html#projects
+    - name: awkannan
+      url-base: https://github.com/awkannan
   projects:
+    # The widget needs zmk_rgb_underglow_get_full_state(), which lives on the
+    # awkannan/zmk fork (develop) until it is removed or upstreamed.
     - name: zmk
-      remote: zmkfirmware
-      revision: main
+      remote: awkannan
+      revision: develop
       import: app/west.yml
   self:
     path: config

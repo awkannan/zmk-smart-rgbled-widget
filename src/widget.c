@@ -21,7 +21,7 @@
 
 #include <zephyr/logging/log.h>
 
-#include <zmk_rgbled_widget/widget.h>
+#include <zmk_smart_rgbled_widget/widget.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -34,7 +34,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define COLOR_RESET -1
 
 BUILD_ASSERT(!(SHOW_LAYER_CHANGE && SHOW_LAYER_COLORS),
-             "CONFIG_RGBLED_WIDGET_SHOW_LAYER_CHANGE and CONFIG_RGBLED_WIDGET_SHOW_LAYER_COLORS "
+             "CONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_CHANGE and CONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_COLORS "
              "are mutually exclusive");
 
 // map from color values to names, for logging
@@ -54,35 +54,35 @@ static const struct zmk_led_hsb color_def[8] = {
 
 #if SHOW_LAYER_COLORS
 static const uint8_t layer_color_idx[] = {
-    CONFIG_RGBLED_WIDGET_LAYER_0_COLOR,  CONFIG_RGBLED_WIDGET_LAYER_1_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_2_COLOR,  CONFIG_RGBLED_WIDGET_LAYER_3_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_4_COLOR,  CONFIG_RGBLED_WIDGET_LAYER_5_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_6_COLOR,  CONFIG_RGBLED_WIDGET_LAYER_7_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_8_COLOR,  CONFIG_RGBLED_WIDGET_LAYER_9_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_10_COLOR, CONFIG_RGBLED_WIDGET_LAYER_11_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_12_COLOR, CONFIG_RGBLED_WIDGET_LAYER_13_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_14_COLOR, CONFIG_RGBLED_WIDGET_LAYER_15_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_16_COLOR, CONFIG_RGBLED_WIDGET_LAYER_17_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_18_COLOR, CONFIG_RGBLED_WIDGET_LAYER_19_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_20_COLOR, CONFIG_RGBLED_WIDGET_LAYER_21_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_22_COLOR, CONFIG_RGBLED_WIDGET_LAYER_23_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_24_COLOR, CONFIG_RGBLED_WIDGET_LAYER_25_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_26_COLOR, CONFIG_RGBLED_WIDGET_LAYER_27_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_28_COLOR, CONFIG_RGBLED_WIDGET_LAYER_29_COLOR,
-    CONFIG_RGBLED_WIDGET_LAYER_30_COLOR, CONFIG_RGBLED_WIDGET_LAYER_31_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_0_COLOR,  CONFIG_SMART_RGBLED_WIDGET_LAYER_1_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_2_COLOR,  CONFIG_SMART_RGBLED_WIDGET_LAYER_3_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_4_COLOR,  CONFIG_SMART_RGBLED_WIDGET_LAYER_5_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_6_COLOR,  CONFIG_SMART_RGBLED_WIDGET_LAYER_7_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_8_COLOR,  CONFIG_SMART_RGBLED_WIDGET_LAYER_9_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_10_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_11_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_12_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_13_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_14_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_15_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_16_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_17_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_18_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_19_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_20_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_21_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_22_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_23_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_24_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_25_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_26_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_27_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_28_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_29_COLOR,
+    CONFIG_SMART_RGBLED_WIDGET_LAYER_30_COLOR, CONFIG_SMART_RGBLED_WIDGET_LAYER_31_COLOR,
 };
 #endif
 
 // log shorthands
 #define LOG_CONN_CENTRAL(index, status, color_label)                                               \
     LOG_INF("Profile %d %s, blinking %s", index, status,                                           \
-            color_names[CONFIG_RGBLED_WIDGET_CONN_COLOR_##color_label])
+            color_names[CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_##color_label])
 #define LOG_CONN_PERIPHERAL(status, color_label)                                                   \
     LOG_INF("Peripheral %s, blinking %s", status,                                                  \
-            color_names[CONFIG_RGBLED_WIDGET_CONN_COLOR_##color_label])
+            color_names[CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_##color_label])
 #define LOG_BATTERY(battery_level, color_label)                                                    \
     LOG_INF("Battery level %d, blinking %s", battery_level,                                        \
-            color_names[CONFIG_RGBLED_WIDGET_BATTERY_COLOR_##color_label])
+            color_names[CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_##color_label])
 
 // a blink work item as specified by the color and duration
 struct blink_item {
@@ -141,7 +141,7 @@ static void set_rgb_leds(int8_t color, uint32_t duration_ms) {
 K_MSGQ_DEFINE(led_msgq, sizeof(struct blink_item), 16, 1);
 
 static void indicate_connectivity_internal(void) {
-    struct blink_item blink = {.duration_ms = CONFIG_RGBLED_WIDGET_CONN_BLINK_MS};
+    struct blink_item blink = {.duration_ms = CONFIG_SMART_RGBLED_WIDGET_CONN_BLINK_MS};
 
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT) || IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #if IS_ENABLED(CONFIG_ZMK_BLE)
@@ -150,15 +150,15 @@ static void indicate_connectivity_internal(void) {
 
     switch (zmk_endpoint_get_selected().transport) {
     case ZMK_TRANSPORT_USB: // USB connected and selected
-#if IS_ENABLED(CONFIG_RGBLED_WIDGET_CONN_SHOW_USB)
-        LOG_INF("USB connected, blinking %s", color_names[CONFIG_RGBLED_WIDGET_CONN_COLOR_USB]);
-        blink.color = CONFIG_RGBLED_WIDGET_CONN_COLOR_USB;
+#if IS_ENABLED(CONFIG_SMART_RGBLED_WIDGET_CONN_SHOW_USB)
+        LOG_INF("USB connected, blinking %s", color_names[CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_USB]);
+        blink.color = CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_USB;
         break;
 #endif
     case ZMK_TRANSPORT_BLE: // BLE connected and selected
 #if IS_ENABLED(CONFIG_ZMK_BLE)
         LOG_CONN_CENTRAL(profile_index, "connected", CONNECTED);
-        blink.color = CONFIG_RGBLED_WIDGET_CONN_COLOR_CONNECTED;
+        blink.color = CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_CONNECTED;
         break;
 #endif
     default: // ZMK_TRANSPORT_NONE, neither BLE nor USB connected
@@ -166,21 +166,21 @@ static void indicate_connectivity_internal(void) {
         if (zmk_endpoint_get_preferred_transport() != ZMK_TRANSPORT_NONE &&
             zmk_ble_active_profile_is_open()) {
             LOG_CONN_CENTRAL(profile_index, "open", ADVERTISING);
-            blink.color = CONFIG_RGBLED_WIDGET_CONN_COLOR_ADVERTISING;
+            blink.color = CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_ADVERTISING;
             break;
         }
 #endif
         LOG_CONN_CENTRAL(-1, "no endpoints connected", DISCONNECTED);
-        blink.color = CONFIG_RGBLED_WIDGET_CONN_COLOR_DISCONNECTED;
+        blink.color = CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_DISCONNECTED;
         break;
     }
 #elif IS_ENABLED(CONFIG_ZMK_SPLIT_BLE)
     if (zmk_split_bt_peripheral_is_connected()) {
         LOG_CONN_PERIPHERAL("connected", CONNECTED);
-        blink.color = CONFIG_RGBLED_WIDGET_CONN_COLOR_CONNECTED;
+        blink.color = CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_CONNECTED;
     } else {
         LOG_CONN_PERIPHERAL("not connected", DISCONNECTED);
-        blink.color = CONFIG_RGBLED_WIDGET_CONN_COLOR_DISCONNECTED;
+        blink.color = CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_DISCONNECTED;
     }
 #endif
 
@@ -203,7 +203,7 @@ ZMK_LISTENER(led_output_listener, led_output_listener_cb);
 
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT) || IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 // run led_output_listener_cb on endpoint and BLE profile change (on central)
-#if IS_ENABLED(CONFIG_RGBLED_WIDGET_CONN_SHOW_USB)
+#if IS_ENABLED(CONFIG_SMART_RGBLED_WIDGET_CONN_SHOW_USB)
 ZMK_SUBSCRIPTION(led_output_listener, zmk_endpoint_changed);
 #endif
 #if IS_ENABLED(CONFIG_ZMK_BLE)
@@ -218,27 +218,27 @@ ZMK_SUBSCRIPTION(led_output_listener, zmk_split_peripheral_status_changed);
 static inline uint8_t get_battery_color(uint8_t battery_level) {
     if (battery_level == 0) {
         LOG_INF("Battery level undetermined (zero), blinking %s",
-                color_names[CONFIG_RGBLED_WIDGET_BATTERY_COLOR_MISSING]);
-        return CONFIG_RGBLED_WIDGET_BATTERY_COLOR_MISSING;
+                color_names[CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_MISSING]);
+        return CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_MISSING;
     }
-    if (battery_level >= CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_HIGH) {
+    if (battery_level >= CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_HIGH) {
         LOG_BATTERY(battery_level, HIGH);
-        return CONFIG_RGBLED_WIDGET_BATTERY_COLOR_HIGH;
+        return CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_HIGH;
     }
-    if (battery_level >= CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_LOW) {
+    if (battery_level >= CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_LOW) {
         LOG_BATTERY(battery_level, MEDIUM);
-        return CONFIG_RGBLED_WIDGET_BATTERY_COLOR_MEDIUM;
+        return CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_MEDIUM;
     }
     LOG_BATTERY(battery_level, LOW);
-    return CONFIG_RGBLED_WIDGET_BATTERY_COLOR_LOW;
+    return CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_LOW;
 }
 
 void indicate_battery(void) {
-    struct blink_item blink = {.duration_ms = CONFIG_RGBLED_WIDGET_BATTERY_BLINK_MS};
+    struct blink_item blink = {.duration_ms = CONFIG_SMART_RGBLED_WIDGET_BATTERY_BLINK_MS};
     int retry = 0;
 
-#if IS_ENABLED(CONFIG_RGBLED_WIDGET_BATTERY_SHOW_SELF) ||                                          \
-    IS_ENABLED(CONFIG_RGBLED_WIDGET_BATTERY_SHOW_PERIPHERALS)
+#if IS_ENABLED(CONFIG_SMART_RGBLED_WIDGET_BATTERY_SHOW_SELF) ||                                          \
+    IS_ENABLED(CONFIG_SMART_RGBLED_WIDGET_BATTERY_SHOW_PERIPHERALS)
     uint8_t battery_level = zmk_battery_state_of_charge();
     while (battery_level == 0 && retry++ < 10) {
         k_sleep(K_MSEC(100));
@@ -249,15 +249,15 @@ void indicate_battery(void) {
     k_msgq_put(&led_msgq, &blink, K_NO_WAIT);
 #endif
 
-#if IS_ENABLED(CONFIG_RGBLED_WIDGET_BATTERY_SHOW_PERIPHERALS) ||                                   \
-    IS_ENABLED(CONFIG_RGBLED_WIDGET_BATTERY_SHOW_ONLY_PERIPHERALS)
+#if IS_ENABLED(CONFIG_SMART_RGBLED_WIDGET_BATTERY_SHOW_PERIPHERALS) ||                                   \
+    IS_ENABLED(CONFIG_SMART_RGBLED_WIDGET_BATTERY_SHOW_ONLY_PERIPHERALS)
     for (uint8_t i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
         uint8_t peripheral_level;
         int ret = zmk_split_central_get_peripheral_battery_level(i, &peripheral_level);
         if (ret == 0) {
             retry = 0;
-            while (peripheral_level == 0 && retry++ < (CONFIG_RGBLED_WIDGET_BATTERY_BLINK_MS +
-                                                       CONFIG_RGBLED_WIDGET_INTERVAL_MS) /
+            while (peripheral_level == 0 && retry++ < (CONFIG_SMART_RGBLED_WIDGET_BATTERY_BLINK_MS +
+                                                       CONFIG_SMART_RGBLED_WIDGET_INTERVAL_MS) /
                                                           100) {
                 k_sleep(K_MSEC(100));
                 zmk_split_central_get_peripheral_battery_level(i, &peripheral_level);
@@ -281,11 +281,11 @@ static int led_battery_listener_cb(const zmk_event_t *eh) {
     // check if we are in critical battery levels at state change, blink if we are
     uint8_t battery_level = as_zmk_battery_state_changed(eh)->state_of_charge;
 
-    if (battery_level > 0 && battery_level <= CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_CRITICAL) {
+    if (battery_level > 0 && battery_level <= CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_CRITICAL) {
         LOG_BATTERY(battery_level, CRITICAL);
 
-        struct blink_item blink = {.duration_ms = CONFIG_RGBLED_WIDGET_BATTERY_BLINK_MS,
-                                   .color = CONFIG_RGBLED_WIDGET_BATTERY_COLOR_CRITICAL};
+        struct blink_item blink = {.duration_ms = CONFIG_SMART_RGBLED_WIDGET_BATTERY_BLINK_MS,
+                                   .color = CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_CRITICAL};
         k_msgq_put(&led_msgq, &blink, K_NO_WAIT);
     }
     return 0;
@@ -348,13 +348,13 @@ ZMK_SUBSCRIPTION(led_layer_color_listener, zmk_activity_state_changed);
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT) || IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 void indicate_layer(void) {
     uint8_t index = zmk_keymap_highest_layer_active();
-    static const struct blink_item blink = {.duration_ms = CONFIG_RGBLED_WIDGET_LAYER_BLINK_MS,
-                                            .color = CONFIG_RGBLED_WIDGET_LAYER_COLOR,
-                                            .sleep_ms = CONFIG_RGBLED_WIDGET_LAYER_BLINK_MS};
-    static const struct blink_item last_blink = {.duration_ms = CONFIG_RGBLED_WIDGET_LAYER_BLINK_MS,
-                                                 .color = CONFIG_RGBLED_WIDGET_LAYER_COLOR};
+    static const struct blink_item blink = {.duration_ms = CONFIG_SMART_RGBLED_WIDGET_LAYER_BLINK_MS,
+                                            .color = CONFIG_SMART_RGBLED_WIDGET_LAYER_COLOR,
+                                            .sleep_ms = CONFIG_SMART_RGBLED_WIDGET_LAYER_BLINK_MS};
+    static const struct blink_item last_blink = {.duration_ms = CONFIG_SMART_RGBLED_WIDGET_LAYER_BLINK_MS,
+                                                 .color = CONFIG_SMART_RGBLED_WIDGET_LAYER_COLOR};
     LOG_INF("Blinking %d times %s for layer change", index,
-            color_names[CONFIG_RGBLED_WIDGET_LAYER_COLOR]);
+            color_names[CONFIG_SMART_RGBLED_WIDGET_LAYER_COLOR]);
 
     for (int i = 0; i < index; i++) {
         if (i < index - 1) {
@@ -372,7 +372,7 @@ static struct k_work_delayable layer_indicate_work;
 static int led_layer_listener_cb(const zmk_event_t *eh) {
     // ignore if not initialized yet or layer off events
     if (initialized && as_zmk_layer_state_changed(eh)->state) {
-        k_work_reschedule(&layer_indicate_work, K_MSEC(CONFIG_RGBLED_WIDGET_LAYER_DEBOUNCE_MS));
+        k_work_reschedule(&layer_indicate_work, K_MSEC(CONFIG_SMART_RGBLED_WIDGET_LAYER_DEBOUNCE_MS));
     }
     return 0;
 }
@@ -404,13 +404,13 @@ extern void led_process_thread(void *d0, void *d1, void *d2) {
 
             // Blink the leds, always using a separation blink
             // We don't know RGB state, so the separation blink is useful
-            set_rgb_leds(0, CONFIG_RGBLED_WIDGET_INTERVAL_MS);
+            set_rgb_leds(0, CONFIG_SMART_RGBLED_WIDGET_INTERVAL_MS);
             set_rgb_leds(blink.color, blink.duration_ms);
-            set_rgb_leds(0, CONFIG_RGBLED_WIDGET_INTERVAL_MS);
+            set_rgb_leds(0, CONFIG_SMART_RGBLED_WIDGET_INTERVAL_MS);
 
             // wait interval before processing another blink
             set_rgb_leds(led_layer_color,
-                         blink.sleep_ms > 0 ? blink.sleep_ms : CONFIG_RGBLED_WIDGET_INTERVAL_MS);
+                         blink.sleep_ms > 0 ? blink.sleep_ms : CONFIG_SMART_RGBLED_WIDGET_INTERVAL_MS);
 
         } else {
             LOG_DBG("Got a layer color item from msgq, color %d", blink.color);
@@ -436,7 +436,7 @@ extern void led_init_thread(void *d0, void *d1, void *d2) {
     indicate_battery();
 
     // wait until blink should be displayed for further checks
-    k_sleep(K_MSEC(CONFIG_RGBLED_WIDGET_BATTERY_BLINK_MS + CONFIG_RGBLED_WIDGET_INTERVAL_MS));
+    k_sleep(K_MSEC(CONFIG_SMART_RGBLED_WIDGET_BATTERY_BLINK_MS + CONFIG_SMART_RGBLED_WIDGET_INTERVAL_MS));
 #endif // IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
 
     // check and indicate current profile or peripheral connectivity status
