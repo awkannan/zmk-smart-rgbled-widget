@@ -1,6 +1,6 @@
-description: RGB LED widget indicator behavior
+description: Smart (addressable underglow) RGB LED widget indicator behavior
 
-compatible: "zmk,behavior-rgbled-widget"
+compatible: "zmk,behavior-smart-rgbled-widget"
 
 include: zero_param.yaml
 

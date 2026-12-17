@@ -1,4 +1,4 @@
-#define DT_DRV_COMPAT zmk_behavior_rgbled_widget
+#define DT_DRV_COMPAT zmk_behavior_smart_rgbled_widget
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -6,7 +6,7 @@
 
 #include <zmk/behavior.h>
 
-#include <zmk_rgbled_widget/widget.h>
+#include <zmk_smart_rgbled_widget/widget.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -29,7 +29,7 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
         indicate_battery();
     }
 #endif
-#if IS_ENABLED(CONFIG_ZMK_BLE)
+#if IS_ENABLED(CONFIG_ZMK_USB) || IS_ENABLED(CONFIG_ZMK_BLE)
     if (cfg->indicate_connectivity) {
         indicate_connectivity();
     }

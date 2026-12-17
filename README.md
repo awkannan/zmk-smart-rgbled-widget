@@ -3,6 +3,13 @@
 Note: this was adapted from [caksoylar's zmk-rgbled-widget](https://github.com/caksoylar/zmk-rgbled-widget) to function with Smart LEDs typically used for underglow.
 
 This is a [ZMK module](https://zmk.dev/docs/features/modules) containing a simple widget that utilizes a string of Smart RGB LEDs.
+
+> [!NOTE]
+> All names in this module are namespaced with `smart`/`SMART` so it can be used in the same ZMK workspace as
+> caksoylar's (GPIO LED) `zmk-rgbled-widget`: the module name is `zmk-smart-rgbled-widget`, Kconfig options are
+> `CONFIG_SMART_RGBLED_WIDGET_*`, the behaviors are included with `#include <behaviors/smart_rgbled_widget.dtsi>`
+> and use the `zmk,behavior-smart-rgbled-widget` compatible. Older configs using `CONFIG_RGBLED_WIDGET_*` with
+> this module need to be renamed.
 It is used to indicate battery level and BLE connection status in a minimalist way.
 
 ## Features
@@ -16,8 +23,8 @@ It is used to indicate battery level and BLE connection status in a minimalist w
 
 ### Battery status 
 
-- Blink 🟢/🟡/🔴 on boot depending on battery level, with thresholds [set](#configuration) by `CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_HIGH` and `CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_LOW`
-- Blink 🔴 on every battery level change if below critical battery level (`CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_CRITICAL`)
+- Blink 🟢/🟡/🔴 on boot depending on battery level, with thresholds [set](#configuration) by `CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_HIGH` and `CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_LOW`
+- Blink 🔴 on every battery level change if below critical battery level (`CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_CRITICAL`)
 
 ### Connection status
 
@@ -28,15 +35,15 @@ It is used to indicate battery level and BLE connection status in a minimalist w
 
 You can pick one of the following methods (off by default) to indicate the highest active layer:
 
-- Enable `CONFIG_RGBLED_WIDGET_SHOW_LAYER_CHANGE` to show the highest active layer on every layer activation
+- Enable `CONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_CHANGE` to show the highest active layer on every layer activation
   using a sequence of N cyan color blinks, where N is the zero-based index of the layer, or
-- Enable `CONFIG_RGBLED_WIDGET_SHOW_LAYER_COLORS` to assign each layer its own color, which will remain on while that layer is the highest active layer
+- Enable `CONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_COLORS` to assign each layer its own color, which will remain on while that layer is the highest active layer
 
 These layer indicators will only be active on the central part of a split keyboard, since peripheral parts aren't aware of the layer information.
 
-NOTE: There is currently an unresolved issue with `CONFIG_RGBLED_WIDGET_SHOW_LAYER_COLORS` - the current widget doesn't have logic to prevent resetting RGB state to before layers were changed, so as a result, any RGB settings on layers will be overwritten.
+NOTE: There is currently an unresolved issue with `CONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_COLORS` - the current widget doesn't have logic to prevent resetting RGB state to before layers were changed, so as a result, any RGB settings on layers will be overwritten.
 
-If you need layer indicators, it's recommended to use `CONFIG_RGBLED_WIDGET_SHOW_LAYER_CHANGE` for now until this issue is fixed.
+If you need layer indicators, it's recommended to use `CONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_CHANGE` for now until this issue is fixed.
 
 > [!TIP]
 > Also see [below](#showing-status-on-demand) for keymap behaviors you can use to show the battery and connection status on demand.
@@ -71,7 +78,7 @@ For more information, including instructions for building locally, check out the
 This module also defines keymap [behaviors](https://zmk.dev/docs/keymaps/behaviors) to let you show battery or connection status on demand:
 
 ```dts
-#include <behaviors/rgbled_widget.dtsi>  // needed to use the behaviors
+#include <behaviors/smart_rgbled_widget.dtsi>  // needed to use the behaviors
 
 / {
     keymap {
@@ -102,33 +109,37 @@ This will happen on all keyboard parts for split keyboards, so make sure to flas
 
 | Name                                           | Description                                                                  | Default       |
 | ---------------------------------------------- | ---------------------------------------------------------------------------- | ------------- |
-| `CONFIG_RGBLED_WIDGET_INTERVAL_MS`             | Minimum wait duration between two blinks in ms                               | 500           |
-| `CONFIG_RGBLED_WIDGET_BATTERY_BLINK_MS`        | Duration of battery level blink in ms                                        | 2000          |
-| `CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_HIGH`      | High battery level percentage                                                | 80            |
-| `CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_LOW`       | Low battery level percentage                                                 | 20            |
-| `CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_CRITICAL`  | Critical battery level percentage, blink periodically if under               | 5             |
-| `CONFIG_RGBLED_WIDGET_BATTERY_COLOR_HIGH`      | Color for high battery level (above `LEVEL_HIGH`)                            | Green (`2`)   |
-| `CONFIG_RGBLED_WIDGET_BATTERY_COLOR_MEDIUM`    | Color for medium battery level (between `LEVEL_LOW` and `LEVEL_HIGH`)        | Yellow (`3`)  |
-| `CONFIG_RGBLED_WIDGET_BATTERY_COLOR_LOW`       | Color for low battery level (below `LEVEL_LOW`)                              | Red (`1`)     |
-| `CONFIG_RGBLED_WIDGET_BATTERY_COLOR_CRITICAL`  | Color for critical battery level (below `LEVEL_CRITICAL`)                    | Red (`1`)     |
-| `CONFIG_RGBLED_WIDGET_CONN_BLINK_MS`           | Duration of BLE connection status blink in ms                                | 1000          |
-| `CONFIG_RGBLED_WIDGET_CONN_COLOR_CONNECTED`    | Color for connected BLE connection status                                    | Blue (`4`)    |
-| `CONFIG_RGBLED_WIDGET_CONN_COLOR_ADVERTISING`  | Color for advertising BLE connection status                                  | Yellow (`3`)  |
-| `CONFIG_RGBLED_WIDGET_CONN_COLOR_DISCONNECTED` | Color for disconnected BLE connection status                                 | Red (`1`)     |
-| `CONFIG_RGBLED_WIDGET_SHOW_LAYER_CHANGE`       | Indicate highest active layer on each layer change with a sequence of blinks | `n`           |
-| `CONFIG_RGBLED_WIDGET_LAYER_BLINK_MS`          | Blink and wait duration for layer indicator                                  | 100           |
-| `CONFIG_RGBLED_WIDGET_LAYER_COLOR`             | Color to use for layer indicator                                             | Cyan (`6`)    |
-| `CONFIG_RGBLED_WIDGET_LAYER_DEBOUNCE_MS`       | Wait duration after a layer change before showing the highest active layer   | 100           |
-| `CONFIG_RGBLED_WIDGET_SHOW_LAYER_COLORS`       | Indicate highest active layer with a constant configurable color per layer   | `n`           |
-| `CONFIG_RGBLED_WIDGET_LAYER_0_COLOR`           | Color to use for the base layer                                              | Black (`0`)   |
-| `CONFIG_RGBLED_WIDGET_LAYER_1_COLOR`           | Color to use for layer 1                                                     | Red (`1`)     |
-| `CONFIG_RGBLED_WIDGET_LAYER_2_COLOR`           | Color to use for layer 2                                                     | Green (`2`)   |
-| `CONFIG_RGBLED_WIDGET_LAYER_3_COLOR`           | Color to use for layer 3                                                     | Yellow (`3`)  |
-| `CONFIG_RGBLED_WIDGET_LAYER_4_COLOR`           | Color to use for layer 4                                                     | Blue (`4`)    |
-| `CONFIG_RGBLED_WIDGET_LAYER_5_COLOR`           | Color to use for layer 5                                                     | Magenta (`5`) |
-| `CONFIG_RGBLED_WIDGET_LAYER_6_COLOR`           | Color to use for layer 6                                                     | Cyan (`6`)    |
-| `CONFIG_RGBLED_WIDGET_LAYER_7_COLOR`           | Color to use for layer 7                                                     | White (`7`)   |
-| `CONFIG_RGBLED_WIDGET_LAYER_xx_COLOR`          | Color to use for layer xx (change xx to the layer number to change)          | Black (`0`)   |
+| `CONFIG_SMART_RGBLED_WIDGET_INTERVAL_MS`             | Minimum wait duration between two blinks in ms                               | 500           |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_BLINK_MS`        | Duration of battery level blink in ms                                        | 2000          |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_HIGH`      | High battery level percentage                                                | 80            |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_LOW`       | Low battery level percentage                                                 | 20            |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_CRITICAL`  | Critical battery level percentage, blink periodically if under               | 5             |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_HIGH`      | Color for high battery level (above `LEVEL_HIGH`)                            | Green (`2`)   |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_MEDIUM`    | Color for medium battery level (between `LEVEL_LOW` and `LEVEL_HIGH`)        | Yellow (`3`)  |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_LOW`       | Color for low battery level (below `LEVEL_LOW`)                              | Red (`1`)     |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_CRITICAL`  | Color for critical battery level (below `LEVEL_CRITICAL`)                    | Red (`1`)     |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_COLOR_MISSING`  | Color for battery not detected, or peripheral disconnected | Magenta (`5`) |
+| `CONFIG_SMART_RGBLED_WIDGET_BATTERY_SHOW_SELF` / `_SHOW_PERIPHERALS` / `_SHOW_ONLY_PERIPHERALS` | Which battery levels to indicate (peripheral options only on split centrals) | `SHOW_SELF` |
+| `CONFIG_SMART_RGBLED_WIDGET_CONN_BLINK_MS`           | Duration of BLE connection status blink in ms                                | 1000          |
+| `CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_CONNECTED`    | Color for connected BLE connection status                                    | Blue (`4`)    |
+| `CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_ADVERTISING`  | Color for advertising BLE connection status                                  | Yellow (`3`)  |
+| `CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_DISCONNECTED` | Color for disconnected BLE connection status                                 | Red (`1`)     |
+| `CONFIG_SMART_RGBLED_WIDGET_CONN_SHOW_USB`          | Show USB indicator instead of BLE status if USB is the active endpoint | `n` |
+| `CONFIG_SMART_RGBLED_WIDGET_CONN_COLOR_USB`         | Color for USB endpoint active | Cyan (`6`) |
+| `CONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_CHANGE`       | Indicate highest active layer on each layer change with a sequence of blinks | `n`           |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_BLINK_MS`          | Blink and wait duration for layer indicator                                  | 100           |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_COLOR`             | Color to use for layer indicator                                             | Cyan (`6`)    |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_DEBOUNCE_MS`       | Wait duration after a layer change before showing the highest active layer   | 100           |
+| `CONFIG_SMART_RGBLED_WIDGET_SHOW_LAYER_COLORS`       | Indicate highest active layer with a constant configurable color per layer   | `n`           |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_0_COLOR`           | Color to use for the base layer                                              | Black (`0`)   |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_1_COLOR`           | Color to use for layer 1                                                     | Red (`1`)     |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_2_COLOR`           | Color to use for layer 2                                                     | Green (`2`)   |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_3_COLOR`           | Color to use for layer 3                                                     | Yellow (`3`)  |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_4_COLOR`           | Color to use for layer 4                                                     | Blue (`4`)    |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_5_COLOR`           | Color to use for layer 5                                                     | Magenta (`5`) |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_6_COLOR`           | Color to use for layer 6                                                     | Cyan (`6`)    |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_7_COLOR`           | Color to use for layer 7                                                     | White (`7`)   |
+| `CONFIG_SMART_RGBLED_WIDGET_LAYER_xx_COLOR`          | Color to use for layer xx (change xx to the layer number to change)          | Black (`0`)   |
 
 Color settings use the following integer values:
 
@@ -148,9 +159,9 @@ Color settings use the following integer values:
 You can add these settings to your keyboard conf file to modify the config values, e.g. in `config/hummingbird.conf`:
 
 ```ini
-CONFIG_RGBLED_WIDGET_INTERVAL_MS=250
-CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_HIGH=50
-CONFIG_RGBLED_WIDGET_BATTERY_LEVEL_CRITICAL=10
+CONFIG_SMART_RGBLED_WIDGET_INTERVAL_MS=250
+CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_HIGH=50
+CONFIG_SMART_RGBLED_WIDGET_BATTERY_LEVEL_CRITICAL=10
 ```
 
 ## Adding support in custom boards/shields
