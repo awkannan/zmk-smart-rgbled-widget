@@ -94,8 +94,29 @@ struct blink_item {
 // flag to indicate whether the initial boot up sequence is complete
 static bool initialized = false;
 
-// cached RGB state
-static struct rgb_underglow_state cached_state;
+// ZMK's underglow effect enum is private to rgb_underglow.c; "solid" is effect 0.
+#define SMART_RGBLED_UNDERGLOW_EFFECT_SOLID 0
+
+// The user's underglow state, saved before showing an indicator and restored afterwards.
+// Only what the widget changes is saved: color, effect and on/off (it never touches speed).
+struct underglow_snapshot {
+    struct zmk_led_hsb color;
+    int effect;
+    bool on;
+};
+static struct underglow_snapshot cached_state;
+
+// Read the current underglow state using only ZMK's public API: calc_hue(0) and
+// calc_effect(0) return the current color / effect without changing anything.
+static void save_underglow_state(struct underglow_snapshot *snap) {
+    bool on = false;
+    if (zmk_rgb_underglow_get_state(&on) != 0) {
+        on = false; // no underglow device
+    }
+    snap->on = on;
+    snap->color = zmk_rgb_underglow_calc_hue(0);
+    snap->effect = zmk_rgb_underglow_calc_effect(0);
+}
 
 int8_t led_current_color = COLOR_RESET;
 
@@ -103,25 +124,25 @@ static void set_rgb_leds(int8_t color, uint32_t duration_ms) {
     LOG_DBG("called color: %d, duration %d", color, duration_ms);
     if (led_current_color == COLOR_RESET && color != COLOR_RESET){
         //moving from reset state to non reset state -> save rgb state
-        zmk_rgb_underglow_get_full_state(&cached_state);
+        save_underglow_state(&cached_state);
         LOG_DBG("saving underglow state: on %d, effect: %d",
-            cached_state.on, cached_state.current_effect);
+            cached_state.on, cached_state.effect);
     }
 
     //change state based on color now
     if(color == COLOR_RESET && led_current_color != COLOR_RESET){
         LOG_DBG("restoring underglow state: on %d, effect: %d",
-            cached_state.on, cached_state.current_effect);
+            cached_state.on, cached_state.effect);
 
         zmk_rgb_underglow_set_hsb(cached_state.color);
-        zmk_rgb_underglow_select_effect(cached_state.current_effect);
+        zmk_rgb_underglow_select_effect(cached_state.effect);
         if(cached_state.on){
             zmk_rgb_underglow_on();
         } else {
             zmk_rgb_underglow_off();
         }
     } else if(color != COLOR_RESET) {
-        zmk_rgb_underglow_select_effect(UNDERGLOW_EFFECT_SOLID);
+        zmk_rgb_underglow_select_effect(SMART_RGBLED_UNDERGLOW_EFFECT_SOLID);
         zmk_rgb_underglow_set_hsb(color_def[color]);
         if(color != 0){
             zmk_rgb_underglow_on();
